@@ -1,103 +1,88 @@
-import Image from "next/image";
+'use client';
+import { useState, useEffect } from 'react';
+
+// Sidebar function with animation
+const Sidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+  return (
+    <>
+      {/* Backdrop */}
+      <div className={`fixed inset-0 bg-black/40 backdrop-blur-sm z-40 transition-opacity duration-300 ease-in-out ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`} onClick={() => onClose()} />
+
+      {/* Sidebar panel */}
+      <div
+        className={`fixed top-0 left-0 z-50 w-64 h-screen bg-amber-900 flex flex-col justify-between p-4 
+        transform transition-transform duration-300 ease-in-out
+        ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
+      >
+        {/* Header */}
+        <div className="flex flex-row justify-between text-white">
+          <div className="hover:cursor-pointer flex">Logo</div>
+          <div onClick={() => onClose()} className="hover:cursor-pointer hover:bg-white/20 rounded-xl px-4 font-bold">
+            X
+          </div>
+        </div>
+
+        {/* Links */}
+        <div className="flex flex-col gap-4 text-white">
+          <div className="hover:cursor-pointer">Products</div>
+          <div className="hover:cursor-pointer">About Us</div>
+          <div className="hover:cursor-pointer">Contact Me</div>
+        </div>
+
+        {/* Footer */}
+        <div className="text-white hover:cursor-pointer flex justify-end">Sign Up</div>
+      </div>
+    </>
+  );
+};
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [sideBarOpen, setSideBarOpen] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+    const handleMediaChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setSideBarOpen(false);
+    };
+
+    if (mediaQuery.matches) setSideBarOpen(false);
+    mediaQuery.addEventListener('change', handleMediaChange);
+    return () => mediaQuery.removeEventListener('change', handleMediaChange);
+  }, []);
+
+  return (
+    <div className="w-screen h-screen bg-amber-800 justify-items-center overflow-hidden">
+      {/* Sidebar (always mounted, animation handled via transform) */}
+      <Sidebar
+        isOpen={sideBarOpen}
+        onClose={() => {
+          setSideBarOpen(false);
+        }}
+      />
+
+      {/* main box */}
+      <div className="md:w-[80%] w-full bg-amber-800 border-x-[1px] border-amber-900 border-dotted h-full flex flex-col">
+        {/* Navbar */}
+        <div className="text-amber-100 px-4 md:px-16 bg-amber-800 border-b-2 border-amber-600 h-16 grid grid-cols-[1fr_1fr] md:grid-cols-[1fr_2fr_1fr] items-center">
+          {/* Left logo */}
+          <div className="hover:cursor-pointer flex w-full justify-start">Logo</div>
+
+          {/* Center links (desktop only) */}
+          <div className="hidden md:flex w-full justify-center gap-x-4 lg:gap-x-4">
+            <div className="hover:cursor-pointer">Products</div>
+            <div className="hover:cursor-pointer">About Us</div>
+            <div className="hover:cursor-pointer">Contact Me</div>
+          </div>
+
+          {/* Right icons / mobile toggle */}
+          <div>
+            <div className="hover:cursor-pointer hidden md:flex w-full justify-end">Logo</div>
+            <div onClick={() => setSideBarOpen(true)} className="hover:cursor-pointer h-4 w-full invert flex justify-end md:hidden">
+              <img className="hover:bg-blue-200" src="/more.png" />
+            </div>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
     </div>
   );
 }
